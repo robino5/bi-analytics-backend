@@ -78,6 +78,7 @@ class BoardPermission(models.Model):
     business_and_trade_management = models.BooleanField(default=False)
     trade_insights = models.BooleanField(default=False)
     customer_management = models.BooleanField(default=False)
+    market_and_portfolio_insight= models.BooleanField(default=False)
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="board_permissions")
 
     class Meta:

@@ -1,6 +1,7 @@
 from http import HTTPMethod
 from datetime import datetime
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated,AllowAny
 from rest_framework.request import Request
@@ -18,12 +19,14 @@ from db import engine
 from ..models import (
 MarketSpotDataInvestorDrillDown,
 MarketZGroupDataInvestorDrillDown,
-MarketNegativeEquityHoldingScripAnalysis
+MarketNegativeEquityHoldingScripAnalysis,
+MarketNegativeEquityHoldingInvestorWiseAnalysis
 )
 from ..orm import (
    MarketSpotDataInvestorDrillDownORM,
    MarketZGroupDataInvestorDrillDownORM,
-   MarketNegativeEquityHoldingScripAnalysisORM
+   MarketNegativeEquityHoldingScripAnalysisORM,
+   MarketNegativeEquityHoldingInvestorWiseAnalysisORM
 )
 from .utils import generate_csv
 
@@ -32,7 +35,9 @@ __all__ = [
   "get_marketSpotDataInvestorDrillDowncsv",
   "get_marketZGroupDataInvestorDrillDown",
   "get_marketZGroupDataInvestorDrillDowncsv",
-  "get_marketNegativeEquityHoldingScripAnalysis"
+  "get_marketNegativeEquityHoldingScripAnalysis",
+  "get_marketNegativeEquityHoldingInvestorWiseAnalysis"
+
 ]
 
 @extend_schema(tags=[OpenApiTags.TRADE_INSIGHTS])
@@ -159,5 +164,61 @@ def get_marketNegativeEquityHoldingScripAnalysis(request: Request) -> Response:
         ).scalars()
 
         results = [MarketNegativeEquityHoldingScripAnalysis.model_validate(row).model_dump() for row in qs]
+
+    return Response(results)
+
+@extend_schema(tags=[OpenApiTags.TRADE_INSIGHTS])
+@api_view([HTTPMethod.GET])
+@permission_classes([IsAuthenticated, IsManagementUser])
+def get_marketNegativeEquityHoldingScripAnalysis(request: Request) -> Response:
+    """fetch market negative equity holding scrip analysis"""
+    request.accepted_renderer = CustomRenderer()
+
+    with Session(engine) as session:
+        qs = session.execute(
+            select(MarketNegativeEquityHoldingScripAnalysisORM)
+        ).scalars()
+
+        results = [MarketNegativeEquityHoldingScripAnalysis.model_validate(row).model_dump() for row in qs]
+
+    return Response(results)
+
+
+
+@extend_schema(tags=[OpenApiTags.TRADE_INSIGHTS],
+                  parameters=[
+                       OpenApiParameter(
+                           "company_name",
+                           OpenApiTypes.STR,
+                           OpenApiParameter.QUERY,
+                           required=False,
+                           description="get results with specific company",
+                       ),
+                   ],)
+@api_view([HTTPMethod.GET])
+@permission_classes([IsAuthenticated, IsManagementUser])
+def get_marketNegativeEquityHoldingInvestorWiseAnalysis(request: Request) -> Response:
+    """fetch market negative equity holding investor-wise analysis"""
+    request.accepted_renderer = CustomRenderer()
+    company_name = (
+        request.query_params.get("company_name")
+        or request.query_params.get("comapany_name")
+    )
+
+    with Session(engine) as session:
+        query = select(MarketNegativeEquityHoldingInvestorWiseAnalysisORM)
+
+        if company_name and company_name.strip():
+            query = query.where(
+                MarketNegativeEquityHoldingInvestorWiseAnalysisORM.company_name.ilike(
+                    f"%{company_name.strip()}%"
+                )
+            )
+
+        rows = session.execute(query).scalars()
+        results = [
+            MarketNegativeEquityHoldingInvestorWiseAnalysis.model_validate(row).model_dump()
+            for row in rows
+        ]
 
     return Response(results)

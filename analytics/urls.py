@@ -57,6 +57,7 @@ urlpatterns = [
     path("rmwise-net-trades/<int:id>", views.get_rmwise_net_trades_by_branch_id),
     path("zonewise-investors/", views.get_zone_marked_clients),
     path("zonewise-investors/export/", views.export_zone_marked_clients_csv),
+
     # Branch Wise Performance
     path("branchwise-turnover-status/", views.get_bw_turnover_status),
     path("branchwise-margin-status/", views.get_bw_margin_status),
@@ -65,17 +66,11 @@ urlpatterns = [
     path("branchwise-exposure-status/", views.get_bw_exposure_status),
     
    
-
     ################# RM Wise Dashboards URL ##########################
     # Daily Trade Performance
     path("rm/basic-summaries/", views.get_basic_summaries_rmwise),
-    path(
-        "rm/daily-trade-performance/", views.get_turnover_performance_statistics_rmwise
-    ),
-    path(
-        "rm/sector-exposure-cashcode/",
-        views.get_cashcode_sector_exposure_rmwise,
-    ),
+    path("rm/daily-trade-performance/", views.get_turnover_performance_statistics_rmwise),
+    path("rm/sector-exposure-cashcode/",views.get_cashcode_sector_exposure_rmwise),
     path("rm/sector-exposure-margincode/", views.get_margincode_sector_exposure_rmwise),
     path("rm/turnover-performance/", views.get_turnover_perfomance_rmwise),
     path("rm/investor-live-trade-rm-wise/", views.get_investor_live_net_trade_rm_wise),
@@ -128,6 +123,7 @@ urlpatterns = [
     path("market-zgroup-data-investor-drilldown/", views.get_marketZGroupDataInvestorDrillDown),
     path("market-zgroup-data-investor-drilldown-csv/", views.get_marketZGroupDataInvestorDrillDowncsv),
     path("market-negative-equity-holding-scrip-analysis/", views.get_marketNegativeEquityHoldingScripAnalysis),
+    path("market-negative-equity-holding-investor-wise-analysis/", views.get_marketNegativeEquityHoldingInvestorWiseAnalysis),
     
     # Financial Information Route
     path("admin/total-deposit-branch-wise-today/", views.get_admin_total_deposit_branch_wise_today),
@@ -157,6 +153,7 @@ urlpatterns = [
     path("regional-business-performance-csv/", views.download_regional_business_performance_csv),
     path("branch-performance-process/", views.get_branch_performance_process_details),
     path("admin-regional-manager-rm-business-performance/", views.get_admin_regional_manager_rm_business_performance),
+
      # Stored Procedure execution endpoint
     path("sp/branch-performance/", views.execute_branch_performance_sp),
     path("sp/region-wise-management/", views.execute_region_wise_management_sp),
@@ -173,6 +170,7 @@ urlpatterns = [
     path("portal-pe-rsi-company-wise/", views.get_poral_pe_rsi_conpanywise),
     path("portal-history-comapny-wise/", views.dse_history_company),
     path("portal-live-event-types-count/", views.live_event_types_count),
+
     # Business And Trade Management
     path("admin/board-turnover/", views.get_board_turnovers),
     path("admin/board-turnovers-breakdown/", views.get_board_turnovers_breakdown),
@@ -184,46 +182,17 @@ urlpatterns = [
     path("admin/date-wise-top-ten-turnover/", views.get_admin_date_wise_top_ten_turnover),
     path("admin/date-wise-top-ten-internet-turnover/", views.get_admin_date_wise_top_ten_internet_turnover),
     path("admin/block-market-share/", views.get_admin_block_market_share),
+
     # Admin Customer Management
-    path(
-        "admin/customer-management/client-segmentations/",
-        views.get_client_segmentation_summary,
-    ),
-    path(
-        "admin/customer-management/branchwise-client-ratio/",
-        views.get_branchwise_client_numbers_ratio,
-    ),
-    path(
-        "admin/customer-management/branchwise-non-performers/",
-        views.get_non_performers_client_ratio,
-    ),
-    path(
-        "admin/customer-management/turnover-segmentation/",
-        views.get_admin_client_segmentation_turnover,
-    ),
-    path(
-        "admin/customer-management/tpv-segmentation/",
-        views.get_admin_client_segmentation_tpv,
-    ),
-    path(
-        "admin/customer-management/equity-segmentation/",
-        views.get_admin_client_segmentation_equity,
-    ),
-    path(
-        "admin/customer-management/ledger-segmentation/",
-        views.get_admin_client_segmentation_ledger,
-    ),
-    path(
-        "admin/customer-management/market-share-segmentation/",
-        views.get_admin_market_share,
-    ),
-    path(
-        "admin/customer-management/gsec-turnover/",
-        views.get_admin_gsec_turnover,
-    ),
-    path(
-        "admin/customer-management/gsec-turnover-comparison/",
-        views.get_admin_gsec_turnover_comparison,
-    ),
+    path("admin/customer-management/client-segmentations/",views.get_client_segmentation_summary),
+    path("admin/customer-management/branchwise-client-ratio/",views.get_branchwise_client_numbers_ratio),
+    path("admin/customer-management/branchwise-non-performers/", views.get_non_performers_client_ratio),
+    path("admin/customer-management/turnover-segmentation/",views.get_admin_client_segmentation_turnover),
+    path("admin/customer-management/tpv-segmentation/",views.get_admin_client_segmentation_tpv),
+    path("admin/customer-management/equity-segmentation/",views.get_admin_client_segmentation_equity),
+    path("admin/customer-management/ledger-segmentation/",views.get_admin_client_segmentation_ledger),
+    path("admin/customer-management/market-share-segmentation/",views.get_admin_market_share),
+    path("admin/customer-management/gsec-turnover/",views.get_admin_gsec_turnover),
+    path("admin/customer-management/gsec-turnover-comparison/",views.get_admin_gsec_turnover_comparison),
 
 ]
