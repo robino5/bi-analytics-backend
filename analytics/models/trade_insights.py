@@ -22,7 +22,11 @@ class MarketSpotDataInvestorDrillDown(BaseModel):
     fund_using_level: str
     rm_branch: str
     rm_name: str
-
+    spot_sell_qty: float
+    spot_sell_amount: float
+    non_spot_sell_qty: float
+    non_spot_sell_amount: float
+    
 class MarketZGroupDataInvestorDrillDown(BaseModel):
     symbol: str
     investor_code: str

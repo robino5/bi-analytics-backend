@@ -29,6 +29,10 @@ class MarketSpotDataInvestorDrillDownORM(BaseOrm):
     fund_using_level: Mapped[str] = mapped_column("FUND_USING_LEVEL", String(15))
     rm_branch: Mapped[str] = mapped_column("RM Branch", String(50))
     rm_name: Mapped[str] = mapped_column("RM Name", String(200))
+    spot_sell_qty: Mapped[float] = mapped_column("spot_sell_qty", Numeric(34, 2))
+    spot_sell_amount: Mapped[float] = mapped_column("spot_sell_amount", Numeric(34, 2))
+    non_spot_sell_qty: Mapped[float] = mapped_column("non_spot_sell_qty", Numeric(34, 2))
+    non_spot_sell_amount: Mapped[float] = mapped_column("non_spot_sell_amount", Numeric(34, 2))
 
 class MarketZGroupDataInvestorDrillDownORM(BaseOrm):
     __tablename__ = "BI_trd_Market_Z_group_data_Analysis_investor_Drilldown"
