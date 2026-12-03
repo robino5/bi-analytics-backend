@@ -3,7 +3,8 @@ from .base import BaseModel
 __all__ = [
     "MarketSpotDataInvestorDrillDown",
     "MarketZGroupDataInvestorDrillDown",
-    "MarketNegativeEquityHoldingScripAnalysis"
+    "MarketNegativeEquityHoldingScripAnalysis",
+    "MarketNegativeEquityHoldingInvestorWiseAnalysis"
 ]
 
 class MarketSpotDataInvestorDrillDown(BaseModel):
@@ -21,7 +22,11 @@ class MarketSpotDataInvestorDrillDown(BaseModel):
     fund_using_level: str
     rm_branch: str
     rm_name: str
-
+    spot_sell_qty: float
+    spot_sell_amount: float
+    non_spot_sell_qty: float
+    non_spot_sell_amount: float
+    
 class MarketZGroupDataInvestorDrillDown(BaseModel):
     symbol: str
     investor_code: str
@@ -48,3 +53,19 @@ class MarketNegativeEquityHoldingScripAnalysis(BaseModel):
     ltp: str
     market_value: float
     last_week_price: float
+
+class MarketNegativeEquityHoldingInvestorWiseAnalysis(BaseModel):
+    branch_name: str
+    investor_code: str
+    investor_name: str
+    ledger_balance: float
+    rm_name: str
+    company_name: str
+    free_qty: float
+    lock_qty: float
+    cost_price: float
+    cost_value: float
+    market_price: float
+    market_value: float
+    profit_loss_percentage: float
+    profit_loss: float

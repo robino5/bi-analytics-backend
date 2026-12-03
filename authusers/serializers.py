@@ -58,6 +58,7 @@ class UserSerializer(ModelSerializer):
                 "business_and_trade_management": False,
                 "trade_insights": False,
                 "customer_management": False,
+                "market_and_portfolio_insight": False,
             }
         return data
 
