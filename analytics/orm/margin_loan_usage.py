@@ -10,6 +10,7 @@ __all__ = [
     "RedZoneInvestorOrm",
     "YellowZoneInvestorOrm",
     "NegativeEquityInvestorOrm",
+    "RMWiseExposureControllingManagementOrm"
 ]
 
 
@@ -98,3 +99,13 @@ class YellowZoneInvestorOrm(BaseInvestor):
 
 class NegativeEquityInvestorOrm(BaseInvestor):
     __tablename__ = "BI_trd_Branch_NegativeEquity_codes"
+
+class RMWiseExposureControllingManagementOrm(BaseOrm):
+    __tablename__ = "BI_trd_RMWise_Exposure_Controlling_Management"
+
+    branch_code: Mapped[int] = mapped_column("branch_Code", Integer, primary_key=True)
+    branch_name: Mapped[str] = mapped_column("branch_Name", String(255), nullable=False)
+    exposure_type: Mapped[str] = mapped_column("Exposure", String(88), nullable=False)
+    investors_count: Mapped[int] = mapped_column("Exposure_no_investors", Numeric(10, 4), nullable=False)
+    loan_amount: Mapped[float] = mapped_column( "Loan_amount", Numeric(34, 2), nullable=False)
+    rm_id: Mapped[str] = mapped_column("RM_id", String(50), nullable=False)

@@ -22,7 +22,7 @@ from core.metadata.openapi import OpenApiTags
 from core.renderer import CustomRenderer
 from db import engine
 
-from ..models import Exposure, MarginLoanUsgae, MarkedInvestor, RMWiseNetTrade
+from ..models import Exposure, MarginLoanUsgae, MarkedInvestor, RMWiseNetTrade, RMWiseExposureControllingManagement
 from ..orm import (
     ExposureControllingManagementOrm,
     MarginLoanAllocationUsageOrm,
@@ -30,6 +30,7 @@ from ..orm import (
     RedZoneInvestorOrm,
     RMWiseNetTradeOrm,
     YellowZoneInvestorOrm,
+    RMWiseExposureControllingManagementOrm,
 )
 from .utils import generate_csv, rolewise_branch_data_filter
 
@@ -42,6 +43,7 @@ __all__ = [
     "get_rmwise_net_trades_by_branch_id",
     "get_zone_marked_clients",
     "export_zone_marked_clients_csv",
+    "get_exposures_list_rm_wise"
 ]
 
 
@@ -58,6 +60,7 @@ def get_marked_investors(
     investor_cls: Type[InvestorOrmType],
     user: User | None,
     branch_code: int | None = None,
+    rm_id: str | None = None,
 ):
     marginable_columns = (
         "marginable_exposure",
@@ -91,6 +94,8 @@ def get_marked_investors(
         qs = rolewise_branch_data_filter(qs, user, investor_cls)
     if branch_code:
         qs = qs.where(investor_cls.branch_code == branch_code)
+    if rm_id:
+        qs = qs.where(investor_cls.rm_name == rm_id)
 
     return qs
 
@@ -284,6 +289,13 @@ def get_rmwise_net_trades_by_branch_id(request: Request, id: int) -> Response:
             required=False,
             description="marked investors under specific branch",
         ),
+           OpenApiParameter(
+                    "rm_id",
+                    OpenApiTypes.STR,
+                    OpenApiParameter.QUERY,
+                    required=False,
+                    description="Marked investors under a specific RM",
+                ),
     ],
 )
 @api_view([HTTPMethod.GET])
@@ -295,18 +307,21 @@ def get_zone_marked_clients(request: Request) -> Response:
 
     mark = request.query_params.get("investor_type")
     has_branch = request.query_params.get("branch")
+    has_rm_id = request.query_params.get("rm_id")
 
     with Session(engine) as session:
         match mark:
             case MarkedInvestorEnum.RED:
-                qs = get_marked_investors(RedZoneInvestorOrm, current_user, has_branch)
+                qs = get_marked_investors(
+                    RedZoneInvestorOrm, current_user, has_branch, has_rm_id
+                )
             case MarkedInvestorEnum.YELLOW:
                 qs = get_marked_investors(
-                    YellowZoneInvestorOrm, current_user, has_branch
+                    YellowZoneInvestorOrm, current_user, has_branch, has_rm_id
                 )
             case _:
                 qs = get_marked_investors(
-                    NegativeEquityInvestorOrm, current_user, has_branch
+                    NegativeEquityInvestorOrm, current_user, has_branch, has_rm_id
                 )
 
         rows = session.execute(qs)
@@ -335,6 +350,13 @@ def get_zone_marked_clients(request: Request) -> Response:
             required=False,
             description="Export marked investors under a specific branch",
         ),
+        OpenApiParameter(
+            "rm_id",
+            OpenApiTypes.STR,
+            OpenApiParameter.QUERY,
+            required=False,
+            description="Export marked investors under a specific RM",
+        ),
     ],
 )
 @api_view([HTTPMethod.GET])
@@ -344,6 +366,7 @@ def export_zone_marked_clients_csv(request: Request) -> HttpResponse:
     """Export zone-marked investor data as a CSV that can be opened in Excel."""
     mark = request.query_params.get("investor_type")
     branch_code = request.query_params.get("branch")
+    rm_id = request.query_params.get("rm_id")
 
     match mark:
         case MarkedInvestorEnum.RED:
@@ -358,7 +381,7 @@ def export_zone_marked_clients_csv(request: Request) -> HttpResponse:
 
     with Session(engine) as session:
         rows = session.execute(
-            get_marked_investors(investor_cls, None, branch_code)
+            get_marked_investors(investor_cls, None, branch_code, rm_id)
         )
         results = [
             MarkedInvestor.model_validate(row._asdict()).model_dump() for row in rows
@@ -387,3 +410,45 @@ def export_zone_marked_clients_csv(request: Request) -> HttpResponse:
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     filename = f"zonewise-investors-{zone_name}-{timestamp}"
     return generate_csv(remapped_results, list(header_mapping.values()), filename)
+
+@extend_schema(tags=[OpenApiTags.MLU],
+                   parameters=[
+        OpenApiParameter(
+            "rm_id",
+            OpenApiTypes.STR,
+            OpenApiParameter.QUERY,
+            required=True,
+            description="Export marked investors under a specific RM",
+        ),
+    ],
+               )
+@api_view([HTTPMethod.GET])
+@permission_classes([IsAuthenticated])
+def get_exposures_list_rm_wise(request: Request) -> Response:
+    """fetch all rm wise margin loan allocation summary"""
+    request.accepted_renderer = CustomRenderer()
+    current_user: User = request.user
+    has_rm_id = request.query_params.get("rm_id")
+
+    with Session(engine) as session:
+        qs = (
+            select(
+                RMWiseExposureControllingManagementOrm.exposure_type.label("exposure"),
+                func.sum(RMWiseExposureControllingManagementOrm.investors_count).label(
+                    "investors"
+                ),
+                func.sum(RMWiseExposureControllingManagementOrm.loan_amount).label(
+                    "loan_amount"
+                ),
+            )
+            .group_by(RMWiseExposureControllingManagementOrm.exposure_type)
+            .order_by(RMWiseExposureControllingManagementOrm.exposure_type)
+        )
+
+    if has_rm_id:
+        qs = qs.where(RMWiseExposureControllingManagementOrm.rm_id == has_rm_id)
+      
+
+        rows = session.execute(qs)
+        results = [Exposure.model_validate(row._asdict()).model_dump() for row in rows]
+    return Response(results)

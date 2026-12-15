@@ -2,7 +2,11 @@ from datetime import datetime
 
 from .base import BaseModel, BranchInfoBaseModel
 
-__all__ = ["MarginLoanUsgae", "Exposure", "RMWiseNetTrade", "MarkedInvestor"]
+__all__ = ["MarginLoanUsgae", 
+           "Exposure",
+            "RMWiseNetTrade", 
+            "MarkedInvestor",
+            "RMWiseExposureControllingManagement"]
 
 
 class MarginLoanUsgae(BaseModel):
@@ -40,3 +44,11 @@ class MarkedInvestor(BaseModel):
     last_trading_dt: datetime | None = None
     acc_type: str | None = None
     branch_name: str | None = None
+
+class RMWiseExposureControllingManagement(BaseModel):
+    branch_code: int
+    branch_name: str
+    exposure_type: str
+    investors_count: int
+    loan_amount: float
+    rm_id: str

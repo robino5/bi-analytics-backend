@@ -6,7 +6,8 @@ __all__ = ["RMWiseClientDetail",
            "LiveInvestorTopBuyRMWise",
            "BranchWiseNonePerformClient",
            "RMOffMarket",
-           "RMAuction"
+           "RMAuction",
+           "RMCashCodesNegativeBalance"
            ]
 
 
@@ -86,4 +87,15 @@ class RMAuction(BaseModel):
     auction_fund: float
     auction_income: float
     year: int
+
+class RMCashCodesNegativeBalance(BaseModel):
+    branch_code: int
+    branch_name: str
+    investor_code: str
+    investor_name: str
+    ledger_balance: float
+    equity: float
+    exposure_on_all: float
+    rm_name: str
+
     

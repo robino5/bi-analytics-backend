@@ -57,6 +57,8 @@ urlpatterns = [
     path("rmwise-net-trades/<int:id>", views.get_rmwise_net_trades_by_branch_id),
     path("zonewise-investors/", views.get_zone_marked_clients),
     path("zonewise-investors/export/", views.export_zone_marked_clients_csv),
+    path("exposure-list/rm-wise/", views.get_exposures_list_rm_wise),
+    path("exposure-list/rm-wise/", views.get_exposures_list_rm_wise),
 
     # Branch Wise Performance
     path("branchwise-turnover-status/", views.get_bw_turnover_status),
@@ -81,6 +83,7 @@ urlpatterns = [
     path("rm/branch-wise-rm-oms-realtime-summary/", views.get_brach_wise_rm_oms_realtime_summary),
     path("rm/realtime-top-rm-turnover/", views.get_admin_realtime_top_rm_turnover),
     path("branchwise-none-performing-client/", views.get_branch_wise_none_performing_client),
+    path("rm/cash-codes-negative-balance/", views.get_cash_codes_negative_balance),
 
     # RM portfolio
     path("rm/fund-collections/", views.get_fund_collection_rmwise),
