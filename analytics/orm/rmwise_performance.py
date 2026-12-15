@@ -10,7 +10,8 @@ __all__ = ["RMWiseTurnoverPerformanceOrm",
            "LiveInvestorTopSaleRMWiseOrm",
            "BranchWiseNonePerformClientOrm",
            "RMOffMarketOrm",
-           "RMAuctionOrm"
+           "RMAuctionOrm",
+           "RMCashCodesNegativeBalanceOrm"
            ]
 
 class RMWiseTurnoverPerformanceOrm(BaseOrm):
@@ -123,3 +124,16 @@ class RMAuctionOrm(BaseOrm):
     auction_fund: Mapped[float] = mapped_column("auction_fund", Numeric(38, 6), default=0)
     auction_income: Mapped[float] = mapped_column("auction_income", Numeric(38, 6), default=0)
     year: Mapped[int] = mapped_column("year_date", Integer,primary_key=True)
+
+class RMCashCodesNegativeBalanceOrm(BaseOrm):
+    __tablename__ = "BI_trd_RMWise_CashCodes_Negative_balance"
+
+    branch_code: Mapped[int] = mapped_column("branch_code", Integer)
+    branch_name: Mapped[str] = mapped_column("branch_Name", String(255))
+    investor_code: Mapped[str] = mapped_column("investor_code", String(255), primary_key=True) 
+    investor_name: Mapped[str] = mapped_column("Client name", String(255)) 
+    ledger_balance: Mapped[float] = mapped_column("Balance", Numeric(38, 6), default=0) 
+    equity: Mapped[float] = mapped_column("Equity", Numeric(38, 6), default=0) 
+    exposure_on_all: Mapped[float] = mapped_column("exposure_on_all", Numeric(38, 6), default=0) 
+    rm_name: Mapped[str] = mapped_column("RM", String(255)) 
+

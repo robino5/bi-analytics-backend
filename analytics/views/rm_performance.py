@@ -15,8 +15,8 @@ from core.metadata.openapi import OpenApiTags
 from core.renderer import CustomRenderer
 from db import engine
 
-from ..models import RMWiseClientDetail,InvestroLiveNetTradeRMWise,LiveInvestorTopSaleRMWise,LiveInvestorTopBuyRMWise,BranchWiseNonePerformClient,RMAuction,RMOffMarket
-from ..orm import RMWiseClientDetailOrm, RMWiseTurnoverPerformanceOrm,InvestroLiveNetTradeRMWiseOrm,LiveInvestorTopBuyRMWiseOrm,LiveInvestorTopSaleRMWiseOrm,BranchWiseNonePerformClientOrm,RMOffMarketOrm,RMAuctionOrm 
+from ..models import RMWiseClientDetail,InvestroLiveNetTradeRMWise,LiveInvestorTopSaleRMWise,LiveInvestorTopBuyRMWise,BranchWiseNonePerformClient,RMAuction,RMOffMarket,RMCashCodesNegativeBalance
+from ..orm import RMWiseClientDetailOrm, RMWiseTurnoverPerformanceOrm,InvestroLiveNetTradeRMWiseOrm,LiveInvestorTopBuyRMWiseOrm,LiveInvestorTopSaleRMWiseOrm,BranchWiseNonePerformClientOrm,RMOffMarketOrm,RMAuctionOrm,RMCashCodesNegativeBalanceOrm
 from .utils import rolewise_branch_data_filter
 
 __all__ = ["get_turnover_perfomance_rmwise", 
@@ -27,7 +27,8 @@ __all__ = ["get_turnover_perfomance_rmwise",
            "get_branch_wise_none_performing_client",
            "get_top_turnover_investor",
            "get_rm_wise_auction_market",
-           "get_rm_wise_off_market"
+           "get_rm_wise_off_market",
+           "get_cash_codes_negative_balance"
            ]
 
 
@@ -481,6 +482,53 @@ def get_rm_wise_auction_market(request: Request) -> Response:
             )
         rows = session.execute(qs).scalars()
         results = [RMAuction.model_validate(row).model_dump() for row in rows]
+    return Response(results)
+
+@extend_schema(
+    tags=[OpenApiTags.RMWISE_PERFORMANCE],
+    parameters=[
+        OpenApiParameter(
+            "branch",
+            OpenApiTypes.INT,
+            OpenApiParameter.QUERY,
+            required=False,
+            description="Branch Code Of the RM",
+        ),
+        OpenApiParameter(
+            "trader",
+            OpenApiTypes.STR,
+            OpenApiParameter.QUERY,
+            required=False,
+            description="Username of the RM",
+        ),
+    ],
+)
+@api_view([HTTPMethod.GET])
+@permission_classes([IsAuthenticated])
+def get_cash_codes_negative_balance(request: Request) -> Response:
+    """fetch the cash codes with negative balance details rm wise"""
+    request.accepted_renderer = CustomRenderer()
+    current_user: User = request.user
+
+    has_branch = request.query_params.get("branch", None)
+    has_trader = request.query_params.get("trader", None)
+
+    with Session(engine) as session:
+        qs = select(RMCashCodesNegativeBalanceOrm).order_by(RMCashCodesNegativeBalanceOrm.rm_name)
+        qs = rolewise_branch_data_filter(qs, current_user, RMCashCodesNegativeBalanceOrm)
+
+        if has_branch:
+            qs = qs.where(
+                RMCashCodesNegativeBalanceOrm.branch_code == has_branch,
+            )
+        if has_trader:
+            qs = qs.where(
+                RMCashCodesNegativeBalanceOrm.rm_name == has_trader,
+            )
+        rows = session.execute(qs).scalars()
+
+        results = [RMCashCodesNegativeBalance.model_validate(row).model_dump() for row in rows]
+
     return Response(results)
 
 
