@@ -8,7 +8,8 @@ __all__ = [
     "MarketSpotDataInvestorDrillDownORM",
     "MarketZGroupDataInvestorDrillDownORM",
     "MarketNegativeEquityHoldingScripAnalysisORM",
-    "MarketNegativeEquityHoldingInvestorWiseAnalysisORM"
+    "MarketNegativeEquityHoldingInvestorWiseAnalysisORM",
+    "MarketScripNettingRiskAnalysisORM"
 ]
 
 
@@ -82,4 +83,21 @@ class MarketNegativeEquityHoldingInvestorWiseAnalysisORM(BaseOrm):
     market_value: Mapped[float] = mapped_column("market_value", Numeric(34, 2))
     profit_loss_percentage: Mapped[float] = mapped_column("profit/loss_percentage", Numeric(34, 2))
     profit_loss: Mapped[float] = mapped_column("profit/loss", Numeric(34, 2))
+
+class MarketScripNettingRiskAnalysisORM(BaseOrm):
+    __tablename__ = "BI_trd_Market_Scrip_Netting_Risk_Analysis"
+
+    Branch_code: Mapped[int] = mapped_column("Branch_code", Integer)
+    branch_name: Mapped[str] = mapped_column("branch_Name", String(100))
+    investor_code: Mapped[str] = mapped_column("investor_code", String(20), primary_key=True)
+    investor_name: Mapped[str] = mapped_column("f_join_holder_name", String(70))
+    buy_amount: Mapped[float] = mapped_column("Buy_amount", Numeric(34, 2))
+    sale_amount: Mapped[float] = mapped_column("Sale_amount", Numeric(34, 2))
+    buy_sale_net_amount: Mapped[float] = mapped_column("Buy_Sale_Net_amount", Numeric(34, 2))
+    sale_buy_net_amount: Mapped[float] = mapped_column("Sale_Buy_Net_amount", Numeric(34, 2))
+    trader_name: Mapped[str] = mapped_column("trader_name", String(100))
+    acc_type: Mapped[str] = mapped_column("acc_type", String(50))
+    opening_bal: Mapped[float] = mapped_column("opening_bal", Numeric(34, 2))
+    increment_of_loan: Mapped[float] = mapped_column("increment_of_loan", Numeric(34, 2))
+
 

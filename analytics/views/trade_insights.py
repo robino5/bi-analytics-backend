@@ -20,13 +20,15 @@ from ..models import (
 MarketSpotDataInvestorDrillDown,
 MarketZGroupDataInvestorDrillDown,
 MarketNegativeEquityHoldingScripAnalysis,
-MarketNegativeEquityHoldingInvestorWiseAnalysis
+MarketNegativeEquityHoldingInvestorWiseAnalysis,
+MarketScripNettingRiskAnalysis
 )
 from ..orm import (
    MarketSpotDataInvestorDrillDownORM,
    MarketZGroupDataInvestorDrillDownORM,
    MarketNegativeEquityHoldingScripAnalysisORM,
-   MarketNegativeEquityHoldingInvestorWiseAnalysisORM
+   MarketNegativeEquityHoldingInvestorWiseAnalysisORM,
+   MarketScripNettingRiskAnalysisORM
 )
 from .utils import generate_csv
 
@@ -36,8 +38,8 @@ __all__ = [
   "get_marketZGroupDataInvestorDrillDown",
   "get_marketZGroupDataInvestorDrillDowncsv",
   "get_marketNegativeEquityHoldingScripAnalysis",
-  "get_marketNegativeEquityHoldingInvestorWiseAnalysis"
-
+  "get_marketNegativeEquityHoldingInvestorWiseAnalysis",
+  "get_marketScripNettingRiskAnalysis"
 ]
 
 @extend_schema(tags=[OpenApiTags.TRADE_INSIGHTS])
@@ -220,5 +222,21 @@ def get_marketNegativeEquityHoldingInvestorWiseAnalysis(request: Request) -> Res
             MarketNegativeEquityHoldingInvestorWiseAnalysis.model_validate(row).model_dump()
             for row in rows
         ]
+
+    return Response(results)
+
+@extend_schema(tags=[OpenApiTags.TRADE_INSIGHTS])
+@api_view([HTTPMethod.GET])
+@permission_classes([IsAuthenticated, IsManagementUser])
+def get_marketScripNettingRiskAnalysis(request: Request) -> Response:
+    """fetch market scrip netting risk analysis"""
+    request.accepted_renderer = CustomRenderer()
+
+    with Session(engine) as session:
+        qs = session.execute(
+            select(MarketScripNettingRiskAnalysisORM)
+        ).scalars()
+
+        results = [MarketScripNettingRiskAnalysis.model_validate(row).model_dump() for row in qs]
 
     return Response(results)
