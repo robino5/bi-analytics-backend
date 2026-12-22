@@ -1,7 +1,7 @@
 from db import BaseOrm
 from datetime import datetime
 
-from sqlalchemy import DateTime, Integer, Numeric, String
+from sqlalchemy import BigInteger, DateTime, Integer, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 __all__ = [
@@ -9,7 +9,8 @@ __all__ = [
     "MarketZGroupDataInvestorDrillDownORM",
     "MarketNegativeEquityHoldingScripAnalysisORM",
     "MarketNegativeEquityHoldingInvestorWiseAnalysisORM",
-    "MarketScripNettingRiskAnalysisORM"
+    "MarketScripNettingRiskAnalysisORM",
+    "MarketSNDrilldownPLAnalysisORM"
 ]
 
 
@@ -99,5 +100,21 @@ class MarketScripNettingRiskAnalysisORM(BaseOrm):
     acc_type: Mapped[str] = mapped_column("acc_type", String(50))
     opening_bal: Mapped[float] = mapped_column("opening_bal", Numeric(34, 2))
     increment_of_loan: Mapped[float] = mapped_column("increment_of_loan", Numeric(34, 2))
+    total_company: Mapped[int] = mapped_column("total_company", Integer)
+
+class MarketSNDrilldownPLAnalysisORM(BaseOrm):
+    __tablename__ = "BI_trd_Market_SN_Drilldown_PL_Analysis"
+
+    investor_code: Mapped[str] = mapped_column("investor code", String(10), primary_key=True)
+    company_name: Mapped[str] = mapped_column("company Name", String(100),primary_key=True)
+    exchange: Mapped[str] = mapped_column("exchange", String(10),primary_key=True)
+    buy_qty: Mapped[int] = mapped_column("buy_qty", Integer)
+    sell_qty: Mapped[int] = mapped_column("sell_qty", Integer)
+    net_qty: Mapped[int] = mapped_column("net_qty", Integer)
+    buy_amount: Mapped[float] = mapped_column("buy_amount", Numeric(38, 6))
+    sell_amount: Mapped[float] = mapped_column("sell_amount", Numeric(38, 6))
+    buy_avg_price: Mapped[float] = mapped_column("buy_avg_price", Numeric(38, 6))
+    sale_avg_price: Mapped[float] = mapped_column("sale_avg_price", Numeric(38, 6))
+    net_gain_loss: Mapped[float] = mapped_column("Net_gain_loss", Numeric(18, 2))
 
 
