@@ -88,16 +88,15 @@ class MarketScripNettingRiskAnalysis(BaseModel):
     increment_of_loan: float
     total_company: int
 
-
 class MarketSNDrilldownPLAnalysis(BaseModel):
     investor_code: str
     company_name: str
     exchange: str
-    buy_qty: int | None
-    sell_qty: int | None
-    net_qty: int | None
-    buy_amount: float | None
-    sell_amount: float | None
-    buy_avg_price: float | None
-    sale_avg_price: float | None
-    net_gain_loss: float | None
+    buy_qty: int
+    sell_qty: int
+    net_qty: int
+    buy_amount: float
+    sell_amount: float
+    buy_avg_price: float
+    sale_avg_price: float
+    net_gain_loss: float
