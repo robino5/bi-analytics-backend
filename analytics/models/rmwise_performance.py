@@ -1,4 +1,5 @@
 from .base import BaseModel, BranchInfoBaseModel
+from datetime import datetime
 
 __all__ = ["RMWiseClientDetail",
            "InvestroLiveNetTradeRMWise",
@@ -97,5 +98,6 @@ class RMCashCodesNegativeBalance(BaseModel):
     equity: float
     exposure_on_all: float
     rm_name: str
+    last_trading_day: datetime
 
     

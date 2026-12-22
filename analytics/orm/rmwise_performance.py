@@ -1,4 +1,4 @@
-from sqlalchemy import Integer, Numeric, String
+from sqlalchemy import Integer, Numeric, String, DateTime
 from sqlalchemy.orm import Mapped, mapped_column
 
 from db import BaseOrm
@@ -136,4 +136,5 @@ class RMCashCodesNegativeBalanceOrm(BaseOrm):
     equity: Mapped[float] = mapped_column("Equity", Numeric(38, 6), default=0) 
     exposure_on_all: Mapped[float] = mapped_column("exposure_on_all", Numeric(38, 6), default=0) 
     rm_name: Mapped[str] = mapped_column("RM", String(255)) 
+    last_trading_day: Mapped[DateTime] = mapped_column("last_trading_day", DateTime, nullable=True) 
 

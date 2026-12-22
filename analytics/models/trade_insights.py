@@ -4,7 +4,9 @@ __all__ = [
     "MarketSpotDataInvestorDrillDown",
     "MarketZGroupDataInvestorDrillDown",
     "MarketNegativeEquityHoldingScripAnalysis",
-    "MarketNegativeEquityHoldingInvestorWiseAnalysis"
+    "MarketNegativeEquityHoldingInvestorWiseAnalysis",
+    "MarketScripNettingRiskAnalysis",
+    "MarketSNDrilldownPLAnalysis"
 ]
 
 class MarketSpotDataInvestorDrillDown(BaseModel):
@@ -69,3 +71,33 @@ class MarketNegativeEquityHoldingInvestorWiseAnalysis(BaseModel):
     market_value: float
     profit_loss_percentage: float
     profit_loss: float
+
+
+class MarketScripNettingRiskAnalysis(BaseModel):
+    Branch_code: int
+    branch_name: str
+    investor_code: str
+    investor_name: str
+    buy_amount: float
+    sale_amount: float
+    buy_sale_net_amount: float
+    sale_buy_net_amount: float
+    trader_name: str
+    acc_type: str
+    opening_bal: float
+    increment_of_loan: float
+    total_company: int
+
+
+class MarketSNDrilldownPLAnalysis(BaseModel):
+    investor_code: str
+    company_name: str
+    exchange: str
+    buy_qty: int | None
+    sell_qty: int | None
+    net_qty: int | None
+    buy_amount: float | None
+    sell_amount: float | None
+    buy_avg_price: float | None
+    sale_avg_price: float | None
+    net_gain_loss: float | None

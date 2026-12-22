@@ -127,6 +127,8 @@ urlpatterns = [
     path("market-zgroup-data-investor-drilldown-csv/", views.get_marketZGroupDataInvestorDrillDowncsv),
     path("market-negative-equity-holding-scrip-analysis/", views.get_marketNegativeEquityHoldingScripAnalysis),
     path("market-negative-equity-holding-investor-wise-analysis/", views.get_marketNegativeEquityHoldingInvestorWiseAnalysis),
+    path("market-scrip-netting-risk-analysis/", views.get_marketScripNettingRiskAnalysis),
+    path("market-sn-drilldown-pl-analysis/", views.get_marketSNDrilldownPLAnalysis),
     
     # Financial Information Route
     path("admin/total-deposit-branch-wise-today/", views.get_admin_total_deposit_branch_wise_today),

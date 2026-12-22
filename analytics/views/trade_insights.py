@@ -20,13 +20,17 @@ from ..models import (
 MarketSpotDataInvestorDrillDown,
 MarketZGroupDataInvestorDrillDown,
 MarketNegativeEquityHoldingScripAnalysis,
-MarketNegativeEquityHoldingInvestorWiseAnalysis
+MarketNegativeEquityHoldingInvestorWiseAnalysis,
+MarketScripNettingRiskAnalysis,
+MarketSNDrilldownPLAnalysis
 )
 from ..orm import (
    MarketSpotDataInvestorDrillDownORM,
    MarketZGroupDataInvestorDrillDownORM,
    MarketNegativeEquityHoldingScripAnalysisORM,
-   MarketNegativeEquityHoldingInvestorWiseAnalysisORM
+   MarketNegativeEquityHoldingInvestorWiseAnalysisORM,
+   MarketScripNettingRiskAnalysisORM,
+   MarketSNDrilldownPLAnalysisORM
 )
 from .utils import generate_csv
 
@@ -36,8 +40,9 @@ __all__ = [
   "get_marketZGroupDataInvestorDrillDown",
   "get_marketZGroupDataInvestorDrillDowncsv",
   "get_marketNegativeEquityHoldingScripAnalysis",
-  "get_marketNegativeEquityHoldingInvestorWiseAnalysis"
-
+  "get_marketNegativeEquityHoldingInvestorWiseAnalysis",
+  "get_marketScripNettingRiskAnalysis",
+  "get_marketSNDrilldownPLAnalysis"
 ]
 
 @extend_schema(tags=[OpenApiTags.TRADE_INSIGHTS])
@@ -218,6 +223,56 @@ def get_marketNegativeEquityHoldingInvestorWiseAnalysis(request: Request) -> Res
         rows = session.execute(query).scalars()
         results = [
             MarketNegativeEquityHoldingInvestorWiseAnalysis.model_validate(row).model_dump()
+            for row in rows
+        ]
+
+    return Response(results)
+
+@extend_schema(tags=[OpenApiTags.TRADE_INSIGHTS])
+@api_view([HTTPMethod.GET])
+@permission_classes([IsAuthenticated, IsManagementUser])
+def get_marketScripNettingRiskAnalysis(request: Request) -> Response:
+    """fetch market scrip netting risk analysis"""
+    request.accepted_renderer = CustomRenderer()
+
+    with Session(engine) as session:
+        qs = session.execute(
+            select(MarketScripNettingRiskAnalysisORM)
+        ).scalars()
+
+        results = [MarketScripNettingRiskAnalysis.model_validate(row).model_dump() for row in qs]
+
+    return Response(results)
+
+
+@extend_schema(tags=[OpenApiTags.TRADE_INSIGHTS],
+               parameters=[
+                            OpenApiParameter(
+                            "investor_code",
+                            OpenApiTypes.STR,
+                            OpenApiParameter.QUERY,
+                            required=False,
+                            description="get results with specific company",
+                               ),
+                                  ],)
+@api_view([HTTPMethod.GET])
+@permission_classes([IsAuthenticated, IsManagementUser])
+def get_marketSNDrilldownPLAnalysis(request: Request) -> Response:
+    """fetch market SN drilldown P/L analysis"""
+    request.accepted_renderer = CustomRenderer()
+    has_investor_code = (request.query_params.get("investor_code"))       
+
+    with Session(engine) as session:
+        qs = select(MarketSNDrilldownPLAnalysisORM)
+
+        if has_investor_code:
+            qs = qs.filter(MarketSNDrilldownPLAnalysisORM.investor_code == has_investor_code)   
+
+        
+        rows = session.execute(qs).scalars()
+
+        results = [
+            MarketSNDrilldownPLAnalysis.model_validate(row).model_dump()
             for row in rows
         ]
 
