@@ -94,7 +94,9 @@ class MarketSNDrilldownPLAnalysis(BaseModel):
     exchange: str
     buy_qty: int
     sell_qty: int
-    net_qty: int
+    netted_qty: int
+    leftover_pay_qty : int
+    leftover_Recv_qty: int
     buy_amount: float
     sell_amount: float
     buy_avg_price: float
