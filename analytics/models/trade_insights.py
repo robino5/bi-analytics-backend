@@ -92,6 +92,7 @@ class MarketSNDrilldownPLAnalysis(BaseModel):
     investor_code: str
     company_name: str
     exchange: str
+    matured_qty: int
     buy_qty: int
     sell_qty: int
     netted_qty: int

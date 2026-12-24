@@ -1,5 +1,6 @@
 from http import HTTPMethod
 from datetime import datetime
+from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.decorators import api_view, permission_classes
@@ -42,6 +43,7 @@ __all__ = [
   "get_marketNegativeEquityHoldingScripAnalysis",
   "get_marketNegativeEquityHoldingInvestorWiseAnalysis",
   "get_marketScripNettingRiskAnalysis",
+  "get_marketScripNettingRiskAnalysisCsv",
   "get_marketSNDrilldownPLAnalysis"
 ]
 
@@ -243,6 +245,45 @@ def get_marketScripNettingRiskAnalysis(request: Request) -> Response:
         results = [MarketScripNettingRiskAnalysis.model_validate(row).model_dump() for row in qs]
 
     return Response(results)
+
+
+@extend_schema(tags=[OpenApiTags.TRADE_INSIGHTS])
+@api_view([HTTPMethod.GET])
+@permission_classes([AllowAny])
+def get_marketScripNettingRiskAnalysisCsv(request: Request) -> HttpResponse:
+    """Download market scrip netting risk analysis as CSV."""
+    with Session(engine) as session:
+        rows = session.execute(
+            select(MarketScripNettingRiskAnalysisORM)
+        ).scalars()
+
+        results = [
+            MarketScripNettingRiskAnalysis.model_validate(row).model_dump()
+            for row in rows
+        ]
+
+    header_mapping = {
+        "Branch_code": "Branch Code",
+        "branch_name": "Branch Name",
+        "investor_code": "Investor Code",
+        "investor_name": "Investor Name",
+        "buy_amount": "Buy Amount",
+        "sale_amount": "Sale Amount",
+        "buy_sale_net_amount": "Buy-Sale Net Amount",
+        "sale_buy_net_amount": "Sale-Buy Net Amount",
+        "trader_name": "Trader Name",
+        "acc_type": "Account Type",
+        "opening_bal": "Opening Balance",
+        "increment_of_loan": "Increment of Loan",
+        "total_company": "Total Company",
+    }
+    remapped_results = [
+        {header: row.get(field) for field, header in header_mapping.items()}
+        for row in results
+    ]
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    filename = f"market_scrip_netting_risk_analysis-{timestamp}"
+    return generate_csv(remapped_results, list(header_mapping.values()), filename)
 
 
 @extend_schema(tags=[OpenApiTags.TRADE_INSIGHTS],
