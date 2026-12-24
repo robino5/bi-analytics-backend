@@ -108,6 +108,7 @@ class MarketSNDrilldownPLAnalysisORM(BaseOrm):
     investor_code: Mapped[str] = mapped_column("investor code", String(10), primary_key=True)
     company_name: Mapped[str] = mapped_column("company Name", String(100),primary_key=True)
     exchange: Mapped[str] = mapped_column("exchange", String(10),primary_key=True)
+    matured_qty: Mapped[int] = mapped_column("Matured_qty", Integer)
     buy_qty: Mapped[int] = mapped_column("buy_qty", Integer)
     sell_qty: Mapped[int] = mapped_column("sell_qty", Integer)
     netted_qty: Mapped[int] = mapped_column("netted_qty", Integer)
