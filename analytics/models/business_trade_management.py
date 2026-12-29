@@ -43,6 +43,7 @@ class MarketShareLBSL(TradingDateModel):
     lbsl_market_all: float | None = None
     foreign: float | None = None
     net_income: float | None = None
+    script_netting_to: float | None = None
 
 
 class ATBMarketShareSME(TradingDateModel):

@@ -38,7 +38,8 @@ from ..orm import (
     MarketShareLBSLOrm,
     DateWiseTopTenTurnoverOrm,
     DateWiseTopTenInternetTurnoverOrm,
-    BlockMarketShareOrm
+    BlockMarketShareOrm,
+    MarketSNDrilldownPLAnalysisORM
 )
 
 
@@ -110,7 +111,23 @@ def get_market_share_details(request: Request) -> Response:
             .one()
         )
 
-        return Response(MarketShareLBSL.model_validate(qs).model_dump())
+        data = MarketShareLBSL.model_validate(qs)
+        script_netting_to = session.execute(
+            select(
+                func.coalesce(
+                    func.sum(
+                        MarketSNDrilldownPLAnalysisORM.netted_qty
+                        * MarketSNDrilldownPLAnalysisORM.buy_avg_price
+                        + MarketSNDrilldownPLAnalysisORM.netted_qty
+                        * MarketSNDrilldownPLAnalysisORM.sale_avg_price
+                    ),
+                    0,
+                )
+            )
+        ).scalar_one()
+
+        data = data.model_copy(update={"script_netting_to": float(script_netting_to)})
+        return Response(data.model_dump())
 
 
 @extend_schema(tags=[OpenApiTags.BUSINESS_TRADE_MANAGEMENT])
